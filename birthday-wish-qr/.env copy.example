@@ -1,0 +1,5 @@
+# Copy this file to .env and fill in your own values.
+# Never upload .env to GitHub.
+SECRET_KEY=replace-with-a-long-random-secret
+ADMIN_USERNAME=creator
+ADMIN_PASSWORD_HASH=replace-with-generated-password-hash

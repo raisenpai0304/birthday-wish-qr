@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Wishes — Creator Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="dashboard-page">
+  <main class="dashboard-shell">
+    <header class="dashboard-header">
+      <div>
+        <p class="dashboard-eyebrow">CREATOR'S PRIVATE INBOX</p>
+        <h1 class="dashboard-title">Birthday wishes</h1>
+        <p class="dashboard-subtitle">Only the authenticated creator can see this page.</p>
+      </div>
+
+      <form action="{{ url_for('admin_logout') }}" method="post">
+        <button type="submit" class="btn-logout">Log out</button>
+      </form>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash-item flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="wishes-list">
+      {% if wishes %}
+        {% for wish in wishes %}
+          <article class="wish-card">
+            <div class="wish-meta">
+              <span class="wish-date">{{ wish["created_at"] }}</span>
+              <form action="{{ url_for('delete_wish', wish_id=wish['id']) }}" method="post">
+                <button type="submit" class="btn-delete">Delete wish</button>
+              </form>
+            </div>
+            <p class="wish-message">{{ wish["message"] }}</p>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="wish-empty">
+          <p>No birthday wishes yet.</p>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Happy Birthday ✦</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261228" />
+</head>
+<body>
+  <div class="sky-backdrop" aria-hidden="true"></div>
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+  <!-- BACKGROUND BIRTHDAY MUSIC -->
+  <audio id="backgroundMusic" preload="auto" playsinline>
+    <source src="{{ url_for('static', filename='audio/birthday-track.mp3') }}" type="audio/mpeg" />
+  </audio>
+
+  <main class="stage">
+    <!-- SCENE 1: START / SURPRISE INTRO PAGE -->
+    <section id="introScene" class="scene scene--active">
+      <p class="eyebrow">A LITTLE SOMETHING FOR YOU</p>
+      <h1 class="birthday-title">
+        Happy<br>
+        <span class="birthday-word">Birthday </span>
+      </h1>
+      <p class="intro-copy">
+        I made a small birthday corner for you. Tap the button below to open.
+      </p>
+      <div class="button-row">
+        <button id="startSurpriseButton" class="primary-button" type="button">
+          Click to see surprises <span>✦</span>
+        </button>
+      </div>
+      <div class="sparkle" aria-hidden="true">✦</div>
+    </section>
+
+    <!-- SCENE 2: BIRTHDAY CAKE & BLOW CANDLE -->
+    <section id="birthdayScene" class="scene" hidden>
+      <p class="eyebrow">TODAY IS ALL ABOUT YOU</p>
+      <h2 class="birthday-title">Happy Birthday! </h2>
+      <p class="birthday-copy">
+        Enjoy your day Birthday Girl.
+      </p>
+
+      <div class="lyric-pill" aria-live="polite">
+        <span class="music-note">♪</span>
+        <span id="lyricText">Happy birthday to you! ♡</span>
+        <span class="music-note">♪</span>
+      </div>
+
+      <div class="birthday-display cake-area">
+        <!-- TWO CATS BESIDE THE CAKE -->
+        <img
+          src="{{ url_for('static', filename='images/cat2-removebg.png') }}"
+          alt=""
+          class="cat-decor cat-cake-left"
+          aria-hidden="true"
+        />
+
+        <!-- INTERACTIVE BIRTHDAY CAKE -->
+        <div id="cakeTrigger" class="cake-wrapper" role="button" tabindex="0" aria-label="Blow out the birthday candle">
+          <img
+            src="{{ url_for('static', filename='images/image.png') }}"
+            alt="Birthday cake"
+            class="cake-image"
+          />
+          <div id="candleFlame" class="flame" aria-hidden="true"></div>
+          <div id="candleSmoke" class="smoke" aria-hidden="true"></div>
+        </div>
+
+        <img
+          src="{{ url_for('static', filename='images/cat5-removebg.png') }}"
+          alt=""
+          class="cat-decor cat-cake-right"
+          aria-hidden="true"
+        />
+      </div>
+
+      <p id="blowHint" class="blow-hint"> </p>
+
+      <div class="button-row">
+        <button id="blowButton" class="primary-button" type="button" hidden>
+          🕯️ Blow the candle
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 3: WRITE YOUR WISH + LISTEN TO RECORDED VOICE WISH -->
+    <section id="wishScene" class="scene" hidden>
+      <p class="eyebrow">WISH</p>
+      <h2 class="scene-heading">Close your eyes &amp; write your wish ✦</h2>
+      <p class="birthday-copy">
+        I hope all your dreams come true❤️
+      </p>
+
+      <!-- VOICE WISH AUDIO & BUTTON -->
+      <audio id="voiceWishAudio" preload="auto" playsinline>
+        <source src="{{ url_for('static', filename='audio/srecord.mp3') }}" type="audio/mpeg" />
+      </audio>
+
+      <div class="voice-wish-box">
+        <p class="voice-wish-note">
+          I think need mo ng earphones :>
+        </p>
+        <button
+          id="playVoiceWishBtn"
+          class="secondary-button voice-wish-button"
+          type="button"
+        >
+          🎙️ Play voice wish
+        </button>
+        <p id="voiceWishStatus" class="voice-wish-status" aria-live="polite"></p>
+      </div>
+
+      <form id="wishForm" class="wish-form" method="post" action="/submit-wish">
+        <label class="sr-only" for="wishInput">Your birthday wish</label>
+        <textarea
+          id="wishInput"
+          name="wish"
+          rows="4"
+          maxlength="500"
+          placeholder="Write your birthday wish here..."
+          required
+        ></textarea>
+        <p id="wishError" class="form-error" aria-live="polite"></p>
+        <button id="submitWishButton" class="primary-button" type="submit">
+          Send my wish ✨
+        </button>
+      </form>
+    </section>
+
+    <!-- SCENE 4 / THANK YOU: TAP LETTER -> HIGH-FIVE CAT -> GOODBYE -->
+    <section id="thanksScene" class="scene" hidden>
+      <!-- STEP A: BIRTHDAY LETTER LANG ANG KITA SA SIMULA -->
+      <div id="letterStep" class="letter-step" role="button" tabindex="0" aria-label="Tap the letter to continue">
+        <div class="letter-card">
+          <img
+            src="{{ url_for('static', filename='images/birthday_letter.jpg') }}"
+            alt="Birthday Letter"
+            class="letter-img"
+          />
+        </div>
+        <p class="tap-letter-hint">Tap the letter when you're done reading ✦</p>
+      </div>
+
+      <!-- STEP B: HIGH-FIVE CAT (LALABAS LANG KAPAG TINAP ANG LETTER) -->
+      <div id="catOutroStep" class="cat-outro" hidden>
+        <p class="cat-outro-hint">Tap the cat for a high five! 🐾</p>
+        <p id="goodbyeText" class="goodbye-text" hidden>Goodbye! See you again ✦</p>
+        <button id="catHighFiveBtn" class="cat-paw-btn" type="button" aria-label="Tap the cat for a high five">
+          <img
+            src="{{ url_for('static', filename='images/cat-highfive.png') }}"
+            alt="Cute cat offering a high five"
+            class="cat-highfive-img"
+          />
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+  <script>
+    (function () {
+      const introScene = document.getElementById("introScene");
+      const birthdayScene = document.getElementById("birthdayScene");
+      const wishScene = document.getElementById("wishScene");
+      const thanksScene = document.getElementById("thanksScene");
+      const startSurpriseButton = document.getElementById("startSurpriseButton");
+
+      const cakeArea = document.querySelector(".cake-area");
+      const cakeTrigger = document.getElementById("cakeTrigger");
+      const blowButton = document.getElementById("blowButton");
+      const blowHint = document.getElementById("blowHint");
+      const wishInput = document.getElementById("wishInput");
+      const wishError = document.getElementById("wishError");
+      const submitWishButton = document.getElementById("submitWishButton");
+      const lyricText = document.getElementById("lyricText");
+
+      const bgMusic = document.getElementById("backgroundMusic");
+      const voiceBtn = document.getElementById("playVoiceWishBtn");
+      const voiceAudio = document.getElementById("voiceWishAudio");
+      const voiceStatus = document.getElementById("voiceWishStatus");
+      const wishForm = document.getElementById("wishForm");
+
+      const letterStep = document.getElementById("letterStep");
+      const catOutroStep = document.getElementById("catOutroStep");
+      const catHighFiveBtn = document.getElementById("catHighFiveBtn");
+      const goodbyeText = document.getElementById("goodbyeText");
+
+      let songFinished = false;
+      let candleBlown = false;
+
+      const lyricsTimeline = [
+        { time: 1.8, text: "Happy birthday to you! ♪" },
+        { time: 3.8, text: "Happy birthday to you! ♡" },
+        { time: 7.8, text: "Happy birthday happy birthday" },
+        { time: 13.8, text: "Happy birthday to you! ✦" },
+        { time: 21.8, text: "Make a wish... ♡" }
+      ];
+
+      function triggerLyricPop() {
+        if (!lyricText) return;
+        const pill = lyricText.closest(".lyric-pill");
+        if (pill) {
+          pill.classList.remove("is-changing");
+          void pill.offsetWidth;
+          pill.classList.add("is-changing");
+        }
+      }
+
+      function updateLyricByTime(currentSec) {
+        if (!lyricText) return;
+        let activeLine = lyricsTimeline[0].text;
+        for (let i = 0; i < lyricsTimeline.length; i++) {
+          if (currentSec >= lyricsTimeline[i].time) {
+            activeLine = lyricsTimeline[i].text;
+          } else {
+            break;
+          }
+        }
+        if (lyricText.textContent !== activeLine) {
+          lyricText.textContent = activeLine;
+          triggerLyricPop();
+        }
+      }
+
+      if (bgMusic) bgMusic.load();
+      if (blowButton) blowButton.hidden = true;
+
+      function revealBlowButton() {
+        songFinished = true;
+        if (lyricText && lyricText.textContent !== "Make a wish! ♡") {
+          lyricText.textContent = "Make a wish! ♡";
+          triggerLyricPop();
+        }
+        if (blowButton && !candleBlown) blowButton.hidden = false;
+        if (blowHint && !candleBlown) {
+          blowHint.textContent = 'Tap "Blow the candle" when you are ready to make a wish ✨';
+        }
+      }
+
+      async function enterBirthdayScene() {
+        if (introScene) introScene.hidden = true;
+        if (birthdayScene) birthdayScene.hidden = false;
+        if (wishScene) wishScene.hidden = true;
+        if (thanksScene) thanksScene.hidden = true;
+        updateLyricByTime(0);
+
+        if (bgMusic && !songFinished) {
+          try {
+            bgMusic.muted = false;
+            bgMusic.currentTime = 0;
+            await bgMusic.play();
+          } catch (err) {}
+        }
+      }
+
+      if (startSurpriseButton) {
+        startSurpriseButton.addEventListener("click", enterBirthdayScene);
+      }
+
+      if (bgMusic) {
+        bgMusic.addEventListener("play", () => updateLyricByTime(bgMusic.currentTime || 0));
+        bgMusic.addEventListener("timeupdate", () => {
+          if (!songFinished) updateLyricByTime(bgMusic.currentTime);
+        });
+        bgMusic.addEventListener("ended", revealBlowButton);
+        bgMusic.addEventListener("error", () => {
+          if (blowHint) {
+            blowHint.textContent = 'Tap "Blow the candle" when you are ready to make a wish ✨';
+          }
+          revealBlowButton();
+        });
+      }
+
+      function pulseBlowAnimationOnly() {
+        if (candleBlown || !cakeArea) return;
+        cakeArea.classList.remove("blowing");
+        void cakeArea.offsetWidth;
+        cakeArea.classList.add("blowing");
+      }
+
+      function blowCandleAndGoToWish() {
+        if (candleBlown) return;
+        candleBlown = true;
+        if (blowButton) blowButton.disabled = true;
+        if (cakeArea) {
+          cakeArea.classList.remove("blowing");
+          cakeArea.classList.add("blown");
+        }
+        setTimeout(() => {
+          if (birthdayScene) birthdayScene.hidden = true;
+          if (wishScene) wishScene.hidden = false;
+          if (thanksScene) thanksScene.hidden = true;
+          if (wishInput) wishInput.focus();
+        }, 850);
+      }
+
+      function showThanksScene() {
+        if (introScene) introScene.hidden = true;
+        if (birthdayScene) birthdayScene.hidden = true;
+        if (wishScene) wishScene.hidden = true;
+        if (thanksScene) {
+          thanksScene.hidden = false;
+          thanksScene.classList.add("scene--active");
+        }
+        if (letterStep) letterStep.hidden = false;
+        if (catOutroStep) catOutroStep.hidden = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      if (cakeTrigger) {
+        cakeTrigger.addEventListener("pointerdown", pulseBlowAnimationOnly);
+        cakeTrigger.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          pulseBlowAnimationOnly();
+        });
+        cakeTrigger.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            pulseBlowAnimationOnly();
+          }
+        });
+      }
+
+      if (blowButton) {
+        blowButton.addEventListener("pointerdown", () => {
+          if (!candleBlown && cakeArea) cakeArea.classList.add("blowing");
+        });
+        blowButton.addEventListener("click", (e) => {
+          e.preventDefault();
+          blowCandleAndGoToWish();
+        });
+      }
+
+      if (voiceBtn && voiceAudio) {
+        let bgWasPlaying = false;
+        function setPlayingUI(playing) {
+          voiceBtn.textContent = playing ? "⏸ Pause voice wish" : "🎙️ Play voice wish";
+          if (voiceStatus) voiceStatus.textContent = "";
+        }
+        function resumeBackgroundMusic() {
+          if (bgWasPlaying && bgMusic && bgMusic.paused && !songFinished) {
+            bgMusic.play().catch(() => {});
+          }
+          bgWasPlaying = false;
+        }
+        voiceBtn.addEventListener("click", async () => {
+          try {
+            if (voiceAudio.paused) {
+              if (bgMusic && !bgMusic.paused) {
+                bgWasPlaying = true;
+                bgMusic.pause();
+              }
+              await voiceAudio.play();
+              setPlayingUI(true);
+            } else {
+              voiceAudio.pause();
+              setPlayingUI(false);
+              resumeBackgroundMusic();
+            }
+          } catch (err) {
+            if (voiceStatus) voiceStatus.textContent = "Unable to play voice wish right now.";
+          }
+        });
+        voiceAudio.addEventListener("ended", () => {
+          setPlayingUI(false);
+          resumeBackgroundMusic();
+        });
+      }
+
+      if (wishForm) {
+        wishForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+
+          const wishText = wishInput ? wishInput.value.trim() : "";
+          if (!wishText) {
+            if (wishError) wishError.textContent = "Please write a wish first.";
+            return;
+          }
+          if (wishError) wishError.textContent = "";
+
+          if (voiceAudio && !voiceAudio.paused) {
+            voiceAudio.pause();
+            voiceAudio.currentTime = 0;
+          }
+          if (voiceBtn) voiceBtn.textContent = "🎙️ Play voice wish";
+          if (voiceStatus) voiceStatus.textContent = "";
+          if (submitWishButton) submitWishButton.disabled = true;
+
+          try {
+            const formData = new FormData();
+            formData.append("wish", wishText);
+            const response = await fetch("/submit-wish", { method: "POST", body: formData });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || data.ok === false) {
+              if (wishError) wishError.textContent = data.error || "Could not send wish. Please try again.";
+              return;
+            }
+            if (wishInput) wishInput.value = "";
+            showThanksScene();
+          } catch (err) {
+            if (wishError) wishError.textContent = "Network error while sending your wish.";
+          } finally {
+            if (submitWishButton) submitWishButton.disabled = false;
+          }
+        }, true);
+      }
+
+      if (letterStep && catOutroStep) {
+        const openCatOutro = () => {
+          letterStep.hidden = true;
+          catOutroStep.hidden = false;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        letterStep.addEventListener("click", openCatOutro);
+        letterStep.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openCatOutro();
+          }
+        });
+      }
+
+      if (catHighFiveBtn) {
+        catHighFiveBtn.addEventListener("click", () => {
+          catHighFiveBtn.disabled = true;
+
+          const catHint = document.querySelector(".cat-outro-hint");
+          if (catHint) catHint.hidden = true;
+
+          if (goodbyeText) {
+            goodbyeText.hidden = false;
+            goodbyeText.style.animation = "none";
+            void goodbyeText.offsetWidth;
+            goodbyeText.style.animation = "";
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
