@@ -1182,3 +1182,111 @@ div:has(> .birthday-title):has(~ .lyrics-box) .birthday-title {
 .goodbye-text[hidden] {
   display: none !important;
 }
+/* Space flight overlay */
+.space-flight-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.7s ease;
+}
+
+.space-flight-stage.fade-out {
+  opacity: 0;
+}
+
+.flight-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 80%, rgba(45, 25, 70, 0.88), rgba(8, 5, 18, 0.97));
+  animation: fadeInBackdrop 0.45s ease forwards;
+}
+
+.flight-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff8d6;
+  box-shadow: 0 0 8px #ffe28a;
+  opacity: 0;
+  animation: twinkleStar 1.8s ease-in-out infinite;
+}
+
+.wish-rocket {
+  position: absolute;
+  bottom: -160px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: flyToSpace 3.2s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+.wish-rocket img {
+  width: 115px;
+  filter: drop-shadow(0 0 14px rgba(255, 200, 225, 0.85));
+}
+
+.wish-envelope {
+  margin-top: -12px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #2b1d3a;
+  padding: 6px 14px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 0 20px rgba(255, 182, 193, 0.9);
+}
+
+.flight-outro-text {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff6fa;
+  font-size: 1.1rem;
+  text-align: center;
+  width: 85%;
+  opacity: 0;
+  animation: showOutroText 0.9s ease 1.8s forwards;
+}
+
+@keyframes fadeInBackdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes twinkleStar {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes flyToSpace {
+  0% {
+    bottom: 8%;
+    transform: translateX(-50%) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  30% {
+    bottom: 35%;
+    transform: translateX(-34%) scale(0.95) rotate(-8deg);
+    opacity: 1;
+  }
+  65% {
+    bottom: 68%;
+    transform: translateX(-62%) scale(0.6) rotate(10deg);
+    opacity: 0.9;
+  }
+  100% {
+    bottom: 118%;
+    transform: translateX(-50%) scale(0.15) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+@keyframes showOutroText {
+  from { opacity: 0; transform: translate(-50%, -44%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}

@@ -25,7 +25,7 @@
   </audio>
 
   <main class="stage">
-   <!-- SCENE 1: START / SURPRISE INTRO PAGE -->
+    <!-- SCENE 1: START / MYSTERIOUS INTRO PAGE -->
     <section id="introScene" class="scene scene--active">
       <p class="eyebrow">MINI WEB PROJECT</p>
       <h1 class="birthday-title">
@@ -46,7 +46,7 @@
     <!-- SCENE 2: BIRTHDAY CAKE & BLOW CANDLE -->
     <section id="birthdayScene" class="scene" hidden>
       <p class="eyebrow">TODAY IS ALL ABOUT YOU</p>
-      <h2 class="birthday-title">Happy Birthday! </h2>
+      <h2 class="birthday-title">Happy Birthday!</h2>
       <p class="birthday-copy">
         Enjoy your day Birthday Girl.
       </p>
@@ -138,10 +138,9 @@
       </form>
     </section>
 
-    <!-- SCENE 4 / THANK YOU: TAP LETTER -> HIGH-FIVE CAT -> GOODBYE -->
+    <!-- SCENE 4 / THANK YOU: CLEAN BIRTHDAY LETTER -->
     <section id="thanksScene" class="scene" hidden>
-      <!-- STEP A: BIRTHDAY LETTER LANG ANG KITA SA SIMULA -->
-      <div id="letterStep" class="letter-step" role="button" tabindex="0" aria-label="Tap the letter to continue">
+      <div id="letterStep" class="letter-step">
         <div class="letter-card">
           <img
             src="{{ url_for('static', filename='images/birthday_letter.jpg') }}"
@@ -149,20 +148,7 @@
             class="letter-img"
           />
         </div>
-        <p class="tap-letter-hint">Tap the letter when you're done reading ✦</p>
-      </div>
-
-      <!-- STEP B: HIGH-FIVE CAT (LALABAS LANG KAPAG TINAP ANG LETTER) -->
-      <div id="catOutroStep" class="cat-outro" hidden>
-        <p class="cat-outro-hint">Tap the cat for a high five! 🐾</p>
-        <p id="goodbyeText" class="goodbye-text" hidden>Goodbye! See you again ✦</p>
-        <button id="catHighFiveBtn" class="cat-paw-btn" type="button" aria-label="Tap the cat for a high five">
-          <img
-            src="{{ url_for('static', filename='images/cat-highfive.png') }}"
-            alt="Cute cat offering a high five"
-            class="cat-highfive-img"
-          />
-        </button>
+        <p class="tap-letter-hint">Wish sent into the universe. Happy birthday again ✦</p>
       </div>
     </section>
   </main>
@@ -191,11 +177,6 @@
       const voiceAudio = document.getElementById("voiceWishAudio");
       const voiceStatus = document.getElementById("voiceWishStatus");
       const wishForm = document.getElementById("wishForm");
-
-      const letterStep = document.getElementById("letterStep");
-      const catOutroStep = document.getElementById("catOutroStep");
-      const catHighFiveBtn = document.getElementById("catHighFiveBtn");
-      const goodbyeText = document.getElementById("goodbyeText");
 
       let songFinished = false;
       let candleBlown = false;
@@ -314,9 +295,44 @@
           thanksScene.hidden = false;
           thanksScene.classList.add("scene--active");
         }
-        if (letterStep) letterStep.hidden = false;
-        if (catOutroStep) catOutroStep.hidden = true;
         window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function launchWishToSpace(wishText, onComplete) {
+        const stage = document.createElement("div");
+        stage.className = "space-flight-stage";
+
+        const cleanText = (wishText || "My Birthday Wish").trim();
+        const previewText =
+          cleanText.length > 26 ? `${cleanText.slice(0, 26)}...` : cleanText;
+
+        const starsHtml = Array.from({ length: 20 })
+          .map(() => {
+            const left = Math.random() * 100;
+            const top = Math.random() * 100;
+            const delay = (Math.random() * 1.2).toFixed(2);
+            const size = (2 + Math.random() * 4).toFixed(1);
+            return `<span class="flight-star" style="left:${left}%; top:${top}%; width:${size}px; height:${size}px; animation-delay:${delay}s;"></span>`;
+          })
+          .join("");
+
+        stage.innerHTML = `
+          <div class="flight-backdrop"></div>
+          ${starsHtml}
+          <div class="wish-rocket">
+            <img src="{{ url_for('static', filename='images/cat5-removebg.png') }}" alt="Cat carrying your wish" />
+            <div class="wish-envelope">✦ ${previewText}</div>
+          </div>
+          <p class="flight-outro-text">Sending your wish to the stars... ✦</p>
+        `;
+
+        document.body.appendChild(stage);
+
+        setTimeout(() => {
+          if (typeof onComplete === "function") onComplete();
+          stage.classList.add("fade-out");
+          setTimeout(() => stage.remove(), 700);
+        }, 3200);
       }
 
       if (cakeTrigger) {
@@ -410,45 +426,13 @@
               return;
             }
             if (wishInput) wishInput.value = "";
-            showThanksScene();
+            launchWishToSpace(wishText, showThanksScene);
           } catch (err) {
             if (wishError) wishError.textContent = "Network error while sending your wish.";
           } finally {
             if (submitWishButton) submitWishButton.disabled = false;
           }
         }, true);
-      }
-
-      if (letterStep && catOutroStep) {
-        const openCatOutro = () => {
-          letterStep.hidden = true;
-          catOutroStep.hidden = false;
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-
-        letterStep.addEventListener("click", openCatOutro);
-        letterStep.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            openCatOutro();
-          }
-        });
-      }
-
-      if (catHighFiveBtn) {
-        catHighFiveBtn.addEventListener("click", () => {
-          catHighFiveBtn.disabled = true;
-
-          const catHint = document.querySelector(".cat-outro-hint");
-          if (catHint) catHint.hidden = true;
-
-          if (goodbyeText) {
-            goodbyeText.hidden = false;
-            goodbyeText.style.animation = "none";
-            void goodbyeText.offsetWidth;
-            goodbyeText.style.animation = "";
-          }
-        });
       }
     })();
   </script>
