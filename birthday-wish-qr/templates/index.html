@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261228" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20270102" />
 </head>
 <body>
   <div class="sky-backdrop" aria-hidden="true"></div>
@@ -148,7 +148,7 @@
             class="letter-img"
           />
         </div>
-        <p class="tap-letter-hint">Wish sent into the universe. Happy birthday again ✦</p>
+        <p class="tap-letter-hint">Happy birthday again ✦</p>
       </div>
     </section>
   </main>
@@ -302,15 +302,11 @@
         const stage = document.createElement("div");
         stage.className = "space-flight-stage";
 
-        const cleanText = (wishText || "My Birthday Wish").trim();
-        const previewText =
-          cleanText.length > 26 ? `${cleanText.slice(0, 26)}...` : cleanText;
-
-        const starsHtml = Array.from({ length: 20 })
+        const starsHtml = Array.from({ length: 24 })
           .map(() => {
             const left = Math.random() * 100;
             const top = Math.random() * 100;
-            const delay = (Math.random() * 1.2).toFixed(2);
+            const delay = (Math.random() * 1.4).toFixed(2);
             const size = (2 + Math.random() * 4).toFixed(1);
             return `<span class="flight-star" style="left:${left}%; top:${top}%; width:${size}px; height:${size}px; animation-delay:${delay}s;"></span>`;
           })
@@ -319,20 +315,48 @@
         stage.innerHTML = `
           <div class="flight-backdrop"></div>
           ${starsHtml}
-          <div class="wish-rocket">
-            <img src="{{ url_for('static', filename='images/cat5-removebg.png') }}" alt="Cat carrying your wish" />
-            <div class="wish-envelope">✦ ${previewText}</div>
+
+          <!-- PHASE 1: WISHING STAR LANG ANG LILIPAD SA SPACE -->
+          <div class="solo-star-flight">
+            <div class="wishing-star-orb" aria-hidden="true">✦</div>
           </div>
-          <p class="flight-outro-text">Sending your wish to the stars... ✦</p>
+
+          <!-- PHASE 2: PAPASOK SA GARAPON NA HAWAK/BANTAY NG CAT + SPEECH BUBBLE + OKAY BUTTON -->
+          <div class="jar-keeper-scene">
+            <div class="cat-speech-bubble">
+              I'll keep your wish safe inside this jar. We can unseal it on your <strong>next birthday</strong> ✦
+            </div>
+
+            <div class="jar-and-cat">
+              <div class="wish-jar">
+                <div class="jar-lid"></div>
+                <div class="jar-body">
+                  <div class="dropped-wish-star">✦</div>
+                </div>
+              </div>
+              <img
+                src="{{ url_for('static', filename='images/cat5-removebg.png') }}"
+                alt="Cat keeping the wish jar"
+                class="jar-cat-img"
+              />
+            </div>
+
+            <button id="jarOkayBtn" class="primary-button jar-okay-btn" type="button">
+              Okay ✦
+            </button>
+          </div>
         `;
 
         document.body.appendChild(stage);
 
-        setTimeout(() => {
-          if (typeof onComplete === "function") onComplete();
-          stage.classList.add("fade-out");
-          setTimeout(() => stage.remove(), 700);
-        }, 3200);
+        const okayBtn = stage.querySelector("#jarOkayBtn");
+        if (okayBtn) {
+          okayBtn.addEventListener("click", () => {
+            if (typeof onComplete === "function") onComplete();
+            stage.classList.add("fade-out");
+            setTimeout(() => stage.remove(), 600);
+          });
+        }
       }
 
       if (cakeTrigger) {
